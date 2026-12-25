@@ -12,6 +12,7 @@ import { UsersRolesPage } from './pages/UsersRolesPage';
 
 export function App() {
   const [authorized, setAuthorized] = useState<boolean | null>(null);
+  const [sessionNotice, setSessionNotice] = useState<string | null>(null);
   const [page, setPage] = useState<AdminPage>('dashboard');
   const [screenings, setScreenings] = useState<ScreeningRow[]>([]);
   const [feedback, setFeedback] = useState<FeedbackRow[]>([]);
@@ -66,6 +67,28 @@ export function App() {
     checkAdminSession();
   }, [checkAdminSession]);
 
+  // Auto-logout after 15 minutes of inactivity
+  useEffect(() => {
+    if (!authorized) return;
+    const INACTIVITY_MS = 15 * 60 * 1000;
+    let timer: ReturnType<typeof setTimeout>;
+    const resetTimer = () => {
+      clearTimeout(timer);
+      timer = setTimeout(async () => {
+        await supabase.auth.signOut();
+        setSessionNotice('Logged out after 15 minutes of inactivity.');
+        setAuthorized(false);
+      }, INACTIVITY_MS);
+    };
+    const events = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart'] as const;
+    events.forEach((ev) => window.addEventListener(ev, resetTimer, { passive: true }));
+    resetTimer();
+    return () => {
+      clearTimeout(timer);
+      events.forEach((ev) => window.removeEventListener(ev, resetTimer));
+    };
+  }, [authorized]);
+
   if (authorized === null) {
     return (
       <div className="min-h-screen flex items-center justify-center text-[#52716B]">
@@ -75,7 +98,15 @@ export function App() {
   }
 
   if (!authorized) {
-    return <LoginPage onSuccess={checkAdminSession} />;
+    return (
+      <LoginPage
+        notice={sessionNotice}
+        onSuccess={() => {
+          setSessionNotice(null);
+          checkAdminSession();
+        }}
+      />
+    );
   }
 
   return (

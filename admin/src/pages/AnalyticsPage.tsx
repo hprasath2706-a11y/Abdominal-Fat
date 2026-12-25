@@ -16,6 +16,7 @@ import {
 } from 'recharts';
 import {
   BAND_META,
+  classifyWhtr,
   DateRangeFilter,
   filterByDate,
   isValidWhtr,
@@ -72,12 +73,15 @@ export function AnalyticsPage({ rows }: { rows: ScreeningRow[] }) {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([hour, count]) => ({ hour, count }));
 
-  // Scan vs Tape Absolute Error Report
-  const verifiedScans = validRows.filter(
-    (r) =>
-      r.measurement_mode === 'camera_prototype' &&
-      r.waist_cm_est != null &&
-      r.tape_waist_cm != null,
+  // Scan vs Tape Error Report (excludes manual-only records; includes & separately counts Invalid camera scans)
+  const cameraScans = datedRows.filter(
+    (r) => r.measurement_mode === 'camera_prototype',
+  );
+  const invalidCameraCount = cameraScans.filter(
+    (r) => !isValidWhtr(Number(r.whtr)),
+  ).length;
+  const verifiedScans = cameraScans.filter(
+    (r) => r.waist_cm_est != null && r.tape_waist_cm != null,
   );
   const avgAbsErrorCm =
     verifiedScans.length > 0
@@ -86,6 +90,18 @@ export function AnalyticsPage({ rows }: { rows: ScreeningRow[] }) {
             sum + Math.abs(Number(r.waist_cm_est) - Number(r.tape_waist_cm)),
           0,
         ) / verifiedScans.length
+      : null;
+
+  const bandComparableScans = verifiedScans.filter(
+    (r) => r.height_cm != null && Number(r.height_cm) > 0,
+  );
+  const matchingBandCount = bandComparableScans.filter((r) => {
+    const tapeWhtr = Number(r.tape_waist_cm) / Number(r.height_cm);
+    return r.band === classifyWhtr(tapeWhtr);
+  }).length;
+  const matchingBandPct =
+    bandComparableScans.length > 0
+      ? (matchingBandCount / bandComparableScans.length) * 100
       : null;
 
   const enoughToCompare = validRows.length >= 5;
@@ -109,15 +125,15 @@ export function AnalyticsPage({ rows }: { rows: ScreeningRow[] }) {
       <div className="bg-white rounded-2xl border border-[#D5E4DF] p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-base font-bold text-[#183C38]">
-            Camera Scan vs Manual Tape Error
+            Camera Scan vs Manual Tape Report
           </h2>
           <p className="text-xs text-[#52716B]">
-            Measures average absolute error |Scan Waist − Tape Waist| across verified camera scans.
+            Excludes manual-only records. Includes camera scans marked Invalid and counts them separately.
           </p>
         </div>
-        <div className="flex gap-6">
+        <div className="flex flex-wrap gap-6">
           <div>
-            <div className="text-xs text-[#52716B]">Verified Scans</div>
+            <div className="text-xs text-[#52716B]">Verified Camera Scans</div>
             <div className="text-2xl font-extrabold text-[#183C38]">
               {verifiedScans.length}
             </div>
@@ -126,6 +142,20 @@ export function AnalyticsPage({ rows }: { rows: ScreeningRow[] }) {
             <div className="text-xs text-[#52716B]">Avg Absolute Error</div>
             <div className="text-2xl font-extrabold text-[#147D73]">
               {avgAbsErrorCm != null ? `${avgAbsErrorCm.toFixed(1)} cm` : '—'}
+            </div>
+          </div>
+          <div>
+            <div className="text-xs text-[#52716B]">Matching Risk Bands</div>
+            <div className="text-2xl font-extrabold text-[#183C38]">
+              {matchingBandPct != null
+                ? `${matchingBandPct.toFixed(0)}% (${matchingBandCount}/${bandComparableScans.length})`
+                : '—'}
+            </div>
+          </div>
+          <div>
+            <div className="text-xs text-[#52716B]">Invalid Camera Scans</div>
+            <div className="text-2xl font-extrabold text-amber-600">
+              {invalidCameraCount}
             </div>
           </div>
         </div>

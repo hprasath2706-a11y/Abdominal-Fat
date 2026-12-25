@@ -1,11 +1,17 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
 
-export function LoginPage({ onSuccess }: { onSuccess: () => void }) {
+export function LoginPage({
+  onSuccess,
+  notice,
+}: {
+  onSuccess: () => void;
+  notice?: string | null;
+}) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(notice ?? null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

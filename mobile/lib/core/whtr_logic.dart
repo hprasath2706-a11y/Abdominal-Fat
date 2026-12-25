@@ -135,9 +135,39 @@ class WhtrCalculator {
     required WhtrBand band,
     required int age,
     double? bmi,
+    bool tamil = false,
   }) {
     final isChild = age < 18;
     String base;
+    if (tamil) {
+      switch (band) {
+        case WhtrBand.belowRange:
+          base = isChild
+              ? 'உங்கள் அளவு வழக்கமான வரம்பிற்குக் கீழே உள்ளது. அமைதியாக மீண்டும் சரிபார்த்து, கேள்விகள் இருந்தால் பெற்றோர் அல்லது மருத்துவரிடம் பேசவும்.'
+              : 'வழக்கமான வரம்பிற்குக் கீழே உள்ளது. அளவை மீண்டும் சரிபார்த்து, சந்தேகம் இருந்தால் மருத்துவரை அணுகவும்.';
+          break;
+        case WhtrBand.healthy:
+          base = isChild
+              ? 'நன்று! தினசரி சுறுசுறுப்பான விளையாட்டு மற்றும் சத்தான உணவைத் தொடருங்கள்.'
+              : 'நன்று! சுறுசுறுப்பாக இருங்கள், சமச்சீரான உணவை உண்ணுங்கள்.';
+          break;
+        case WhtrBand.increasedRisk:
+          base = isChild
+              ? 'உங்கள் விகிதம் உயரத்தில் பாதியை விடச் சற்று அதிகமாக உள்ளது. தினசரி உடற்பயிற்சி மற்றும் வழக்கமான பரிசோதனைக்கு பெற்றோரின் உதவியைப் பெறவும்.'
+              : 'அதிகரித்த அபாயம் உள்ளது. வழக்கமான உடல்நலப் பரிசோதனையை மேற்கொள்ளவும்.';
+          break;
+        case WhtrBand.highRisk:
+          base = isChild
+              ? 'இந்த முடிவைப் பெற்றோர் அல்லது பாதுகாவலரிடம் காட்டி, மருத்துவரின் ஆலோசனையைப் பெறவும்.'
+              : 'அதிக அபாய வரம்பு. ஆலோசனைக்கு மருத்துவரை அணுகவும்.';
+          break;
+      }
+      if (!isChild && bmi != null && bmi >= 35.0) {
+        return '$base\n\nமுக்கியம்: உங்கள் BMI ${bmi.toStringAsFixed(1)} (35 அல்லது அதற்கு மேல்) என்பதால், இடுப்பு-உயர விகிதத்தைப் பொருட்படுத்தாமல் மருத்துவரை அணுகுமாறு பரிந்துரைக்கிறோம்.';
+      }
+      return base;
+    }
+
     switch (band) {
       case WhtrBand.belowRange:
         base = isChild
@@ -161,7 +191,8 @@ class WhtrCalculator {
         break;
     }
 
-    if (bmi != null && bmi >= 35.0) {
+    // Do not apply adult BMI >= 35 category rules to under-18s.
+    if (!isChild && bmi != null && bmi >= 35.0) {
       return '$base\n\nImportant: With a BMI of ${bmi.toStringAsFixed(1)} (35 or more), we strongly advise consulting a doctor regardless of your waist-to-height ratio.';
     }
     return base;

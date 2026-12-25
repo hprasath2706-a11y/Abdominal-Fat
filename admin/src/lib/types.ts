@@ -59,6 +59,13 @@ export const filterByDate = <T extends { created_at: string }>(
 
 export const isValidWhtr = (whtr: number): boolean => whtr >= 0.3 && whtr <= 0.8;
 
+export const classifyWhtr = (whtr: number): WhtrBand => {
+  if (whtr < 0.4) return 'below_range';
+  if (whtr < 0.5) return 'healthy';
+  if (whtr < 0.6) return 'increased_risk';
+  return 'high_risk';
+};
+
 export const BAND_META: Record<WhtrBand, { label: string; color: string; bg: string }> = {
   below_range: { label: 'Below range', color: '#64748B', bg: 'bg-slate-100 text-slate-700' },
   healthy: { label: 'Healthy', color: '#15803D', bg: 'bg-emerald-100 text-emerald-800' },

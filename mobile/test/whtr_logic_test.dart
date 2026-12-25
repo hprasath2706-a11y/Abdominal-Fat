@@ -36,6 +36,24 @@ void main() {
       expect(msg.toLowerCase(), contains('parent or guardian'));
     });
 
+    test('does not apply adult BMI >= 35 rule to under-18s', () {
+      final msg = WhtrCalculator.adviceFor(
+        band: WhtrBand.healthy,
+        age: 15,
+        bmi: 36.5,
+      );
+      expect(msg.toLowerCase(), isNot(contains('bmi')));
+    });
+
+    test('returns Tamil advice when tamil is true', () {
+      final msg = WhtrCalculator.adviceFor(
+        band: WhtrBand.healthy,
+        age: 25,
+        tamil: true,
+      );
+      expect(msg, contains('நன்று'));
+    });
+
     test('normalizes aspect ratio for portrait photos accurately', () {
       // 172 cm tall person, 3:4 portrait photo (aspect = 0.75)
       // Body spans 76% of image height; front waist = 18.5% of width, side waist = 13.5% of width

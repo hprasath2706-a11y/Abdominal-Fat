@@ -206,6 +206,28 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                         Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
+                                            if (!r.synced) ...[
+                                              Container(
+                                                padding: const EdgeInsets.symmetric(
+                                                    horizontal: 7, vertical: 3),
+                                                decoration: BoxDecoration(
+                                                  color: ClinicColors.increasedRisk
+                                                      .withValues(alpha: 0.14),
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                ),
+                                                child: Text(
+                                                  s.pendingSync,
+                                                  style: const TextStyle(
+                                                    fontSize: 10.5,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: ClinicColors
+                                                        .increasedRisk,
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(width: 6),
+                                            ],
                                             Icon(
                                               r.synced
                                                   ? Icons.cloud_done

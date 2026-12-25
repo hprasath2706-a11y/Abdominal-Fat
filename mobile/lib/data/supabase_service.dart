@@ -156,19 +156,34 @@ class SupabaseService {
     }
   }
 
+  static bool _syncInFlight = false;
+
   static Future<int> syncPendingScreenings() async {
-    if (currentUser == null) return 0;
-    final pending = await LocalScreeningDb.getUnsynced();
+    if (currentUser == null || _syncInFlight) return 0;
+    _syncInFlight = true;
     int syncedCount = 0;
-    for (final rec in pending) {
-      try {
-        await client.from('screenings').insert(rec.toSupabaseJson());
-        await LocalScreeningDb.markSynced(rec.clientUuid);
-        syncedCount++;
-      } catch (_) {
-        // Stop on network/auth error and retry later
-        break;
+    try {
+      final pending = await LocalScreeningDb.getUnsynced();
+      for (final rec in pending) {
+        try {
+          await client.from('screenings').insert(rec.toSupabaseJson());
+          await LocalScreeningDb.markSynced(rec.clientUuid);
+          syncedCount++;
+        } on PostgrestException catch (e) {
+          // 23505 = unique_violation on client_uuid (already uploaded earlier)
+          if (e.code == '23505') {
+            await LocalScreeningDb.markSynced(rec.clientUuid);
+            syncedCount++;
+            continue;
+          }
+          break;
+        } catch (_) {
+          // Stop on network/auth error and retry later
+          break;
+        }
       }
+    } finally {
+      _syncInFlight = false;
     }
     return syncedCount;
   }
