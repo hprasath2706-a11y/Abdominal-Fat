@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/app_locale.dart';
 import '../../core/clinic_bottom_nav.dart';
 import '../../core/shimmer_loader.dart';
@@ -18,11 +19,25 @@ class WelcomeScreen extends StatefulWidget {
 class _WelcomeScreenState extends State<WelcomeScreen> {
   bool _offline = false;
   bool _syncing = false;
+  StreamSubscription<AuthState>? _authSub;
 
   @override
   void initState() {
     super.initState();
     _initSessionInBackground();
+    _authSub = SupabaseService.client.auth.onAuthStateChange.listen((data) {
+      if (!mounted) return;
+      setState(() {});
+      if (data.event == AuthChangeEvent.signedIn) {
+        SupabaseService.syncPendingScreenings().catchError((_) => 0);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _authSub?.cancel();
+    super.dispose();
   }
 
   Future<void> _initSessionInBackground() async {

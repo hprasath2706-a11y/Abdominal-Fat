@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/theme.dart';
 import '../../data/supabase_service.dart';
 import 'welcome_screen.dart';
@@ -33,12 +35,25 @@ class _AuthScreenState extends State<AuthScreen> {
   _AuthView _view = _AuthView.signIn;
   bool _obscure = true;
   bool _busy = false;
+  bool _awaitingOAuth = false;
   String? _error;
+  StreamSubscription<AuthState>? _authSub;
 
   @override
   void initState() {
     super.initState();
     _syncProfileControllers();
+    _authSub = SupabaseService.client.auth.onAuthStateChange.listen((data) {
+      final u = data.session?.user;
+      if (_awaitingOAuth &&
+          data.event == AuthChangeEvent.signedIn &&
+          u != null &&
+          !u.isAnonymous &&
+          mounted) {
+        _awaitingOAuth = false;
+        _finishAuth();
+      }
+    });
   }
 
   void _syncProfileControllers() {
@@ -59,6 +74,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   void dispose() {
+    _authSub?.cancel();
     _firstNameCtrl.dispose();
     _lastNameCtrl.dispose();
     _emailCtrl.dispose();
@@ -189,13 +205,14 @@ class _AuthScreenState extends State<AuthScreen> {
   Future<void> _handleGoogleSignIn() async {
     setState(() {
       _busy = true;
+      _awaitingOAuth = true;
       _error = null;
     });
     try {
       await SupabaseService.signInWithGoogle();
-      if (mounted) _finishAuth();
     } catch (e) {
-      setState(() => _error = 'Google sign-in failed: $e');
+      _awaitingOAuth = false;
+      if (mounted) setState(() => _error = 'Google sign-in failed: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../data/local_db.dart';
 import '../data/screening_model.dart';
 import '../data/supabase_service.dart';
@@ -109,70 +110,76 @@ class ClinicTopBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = SupabaseService.currentUser;
-    final isLoggedIn = user != null && !user.isAnonymous;
-    final meta = user?.userMetadata ?? {};
-    final firstName = (meta['first_name'] as String?)?.trim() ?? '';
-    final emailStr = (user?.email ?? '').trim();
-    final firstLetter = firstName.isNotEmpty
-        ? firstName[0].toUpperCase()
-        : (emailStr.isNotEmpty ? emailStr[0].toUpperCase() : 'U');
     final s = AppStrings.current();
 
-    return AppBar(
-      centerTitle: false,
-      title: Text(
-        title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      actions: [
-        if (extraActions != null) ...extraActions!,
-        Padding(
-          padding: const EdgeInsets.only(right: 12),
-          child: isLoggedIn
-              ? InkWell(
-                  borderRadius: BorderRadius.circular(20),
-                  onTap: () async {
-                    await Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const AuthScreen()),
-                    );
-                    onRefresh?.call();
-                  },
-                  child: CircleAvatar(
-                    radius: 17,
-                    backgroundColor: ClinicColors.primary,
-                    child: Text(
-                      firstLetter,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 15,
+    return StreamBuilder<AuthState>(
+      stream: SupabaseService.client.auth.onAuthStateChange,
+      builder: (context, _) {
+        final user = SupabaseService.currentUser;
+        final isLoggedIn = user != null && !user.isAnonymous;
+        final meta = user?.userMetadata ?? {};
+        final firstName = (meta['first_name'] as String?)?.trim() ?? '';
+        final emailStr = (user?.email ?? '').trim();
+        final firstLetter = firstName.isNotEmpty
+            ? firstName[0].toUpperCase()
+            : (emailStr.isNotEmpty ? emailStr[0].toUpperCase() : 'U');
+
+        return AppBar(
+          centerTitle: false,
+          title: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          actions: [
+            if (extraActions != null) ...extraActions!,
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: isLoggedIn
+                  ? InkWell(
+                      borderRadius: BorderRadius.circular(20),
+                      onTap: () async {
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const AuthScreen()),
+                        );
+                        onRefresh?.call();
+                      },
+                      child: CircleAvatar(
+                        radius: 17,
+                        backgroundColor: ClinicColors.primary,
+                        child: Text(
+                          firstLetter,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15,
+                          ),
+                        ),
+                      ),
+                    )
+                  : TextButton.icon(
+                      onPressed: () async {
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const AuthScreen()),
+                        );
+                        onRefresh?.call();
+                      },
+                      icon: const Icon(Icons.login, size: 17),
+                      label: Text(s.signIn),
+                      style: TextButton.styleFrom(
+                        backgroundColor: ClinicColors.secondaryBg,
+                        foregroundColor: ClinicColors.primary,
+                        shape: const StadiumBorder(),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 6),
                       ),
                     ),
-                  ),
-                )
-              : TextButton.icon(
-                  onPressed: () async {
-                    await Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const AuthScreen()),
-                    );
-                    onRefresh?.call();
-                  },
-                  icon: const Icon(Icons.login, size: 17),
-                  label: Text(s.signIn),
-                  style: TextButton.styleFrom(
-                    backgroundColor: ClinicColors.secondaryBg,
-                    foregroundColor: ClinicColors.primary,
-                    shape: const StadiumBorder(),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  ),
-                ),
-        ),
-      ],
+            ),
+          ],
+        );
+      },
     );
   }
 }
