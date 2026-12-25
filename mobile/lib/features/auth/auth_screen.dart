@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../core/theme.dart';
 import '../../data/supabase_service.dart';
+import 'welcome_screen.dart';
 
 enum _AuthView { signIn, register, forgotEmail, forgotOtp, forgotNewPass }
 
@@ -134,7 +135,7 @@ class _AuthScreenState extends State<AuthScreen> {
       } else {
         await SupabaseService.signInWithPassword(email, pass);
       }
-      if (mounted) Navigator.pop(context, true);
+      if (mounted) _finishAuth();
     } catch (e) {
       setState(() => _error = e.toString().replaceAll('Exception: ', ''));
     } finally {
@@ -175,7 +176,7 @@ class _AuthScreenState extends State<AuthScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Password updated successfully!')),
           );
-          Navigator.pop(context, true);
+          _finishAuth();
         }
       }
     } catch (e) {
@@ -192,12 +193,24 @@ class _AuthScreenState extends State<AuthScreen> {
     });
     try {
       await SupabaseService.signInWithGoogle();
-      if (mounted) Navigator.pop(context, true);
+      if (mounted) _finishAuth();
     } catch (e) {
       setState(() => _error = 'Google sign-in failed: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  void _finishAuth() {
+    if (widget.fromGuestLimit) {
+      Navigator.pop(context, true);
+      return;
+    }
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const WelcomeScreen()),
+      (route) => false,
+    );
   }
 
   Future<void> _confirmDeleteAccount() async {
