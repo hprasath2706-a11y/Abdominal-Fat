@@ -66,8 +66,28 @@ void navigateClinicTab(BuildContext context, ClinicTab target) {
   Navigator.pushReplacement(
     context,
     PageRouteBuilder(
-      pageBuilder: (_, __, ___) => page,
-      transitionDuration: Duration.zero,
+      opaque: true,
+      transitionDuration: const Duration(milliseconds: 180),
+      reverseTransitionDuration: const Duration(milliseconds: 120),
+      pageBuilder: (_, __, ___) => DecoratedBox(
+        decoration: const BoxDecoration(
+          color: ClinicColors.background,
+          image: DecorationImage(
+            image: AssetImage('assets/bg_clinic.png'),
+            fit: BoxFit.cover,
+          ),
+        ),
+        child: page,
+      ),
+      transitionsBuilder: (_, animation, __, child) {
+        return FadeTransition(
+          opacity: CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+          ),
+          child: child,
+        );
+      },
     ),
   );
 }
