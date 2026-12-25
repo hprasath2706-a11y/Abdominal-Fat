@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/app_locale.dart';
 import 'core/config.dart';
+import 'core/shimmer_loader.dart';
 import 'core/theme.dart';
 import 'data/local_db.dart';
 import 'features/auth/welcome_screen.dart';
@@ -41,7 +42,18 @@ class WhtrScreeningApp extends StatelessWidget {
                 fit: BoxFit.cover,
               ),
             ),
-            child: child,
+            child: ValueListenableBuilder<bool>(
+              valueListenable: AppLocale.switching,
+              builder: (context, isSwitching, _) {
+                if (isSwitching) {
+                  return const Scaffold(
+                    backgroundColor: Colors.transparent,
+                    body: SafeArea(child: DashboardSkeletonLoader()),
+                  );
+                }
+                return child ?? const SizedBox.shrink();
+              },
+            ),
           ),
           home: const WelcomeScreen(),
         );

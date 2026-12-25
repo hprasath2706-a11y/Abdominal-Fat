@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/app_locale.dart';
 import '../../core/clinic_bottom_nav.dart';
+import '../../core/shimmer_loader.dart';
 import '../../core/theme.dart';
 import '../../data/supabase_service.dart';
 
@@ -65,16 +66,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         onRefresh: _initSessionInBackground,
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            if (_syncing)
-              const LinearProgressIndicator(
-                minHeight: 3,
-                color: ClinicColors.primary,
-                backgroundColor: ClinicColors.secondaryBg,
-              ),
-            Expanded(
-              child: SingleChildScrollView(
+        child: _syncing
+            ? const DashboardSkeletonLoader()
+            : SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -352,9 +346,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   ],
                 ),
               ),
-            ),
-          ],
-        ),
       ),
       bottomNavigationBar: ClinicBottomNav(
         activeTab: ClinicTab.home,

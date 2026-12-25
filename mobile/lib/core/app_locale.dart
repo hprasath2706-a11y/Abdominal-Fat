@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class AppLocale {
   static const String _prefKey = 'app_locale_code';
   static final ValueNotifier<String> notifier = ValueNotifier<String>('en');
+  static final ValueNotifier<bool> switching = ValueNotifier<bool>(false);
 
   static String get current => notifier.value;
   static bool get isTamil => notifier.value == 'ta';
@@ -27,9 +28,10 @@ class AppLocale {
     await setLocale(isTamil ? 'en' : 'ta');
   }
 
-  /// Set and persist a specific language code ('en' or 'ta').
+  /// Set and persist a specific language code ('en' or 'ta') with brief loading state.
   static Future<void> setLocale(String code) async {
     if (code != 'en' && code != 'ta') return;
+    switching.value = true;
     notifier.value = code;
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -37,6 +39,8 @@ class AppLocale {
     } catch (_) {
       // Ignore persistence errors in non-platform test environments.
     }
+    await Future.delayed(const Duration(milliseconds: 260));
+    switching.value = false;
   }
 }
 

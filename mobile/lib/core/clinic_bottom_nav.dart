@@ -109,50 +109,6 @@ class ClinicTopBar extends StatelessWidget implements PreferredSizeWidget {
       actions: [
         if (extraActions != null) ...extraActions!,
         Padding(
-          padding: const EdgeInsets.only(right: 6),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(20),
-            onTap: () => AppLocale.toggle(),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-              decoration: BoxDecoration(
-                color: ClinicColors.secondaryBg,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: ClinicColors.border),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'EN',
-                    style: GoogleFonts.inter(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                      color: !AppLocale.isTamil
-                          ? ClinicColors.primary
-                          : ClinicColors.textMuted,
-                    ),
-                  ),
-                  const Text(
-                    ' | ',
-                    style: TextStyle(fontSize: 11, color: ClinicColors.textMuted),
-                  ),
-                  Text(
-                    'தமிழ்',
-                    style: GoogleFonts.inter(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                      color: AppLocale.isTamil
-                          ? ClinicColors.primary
-                          : ClinicColors.textMuted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        Padding(
           padding: const EdgeInsets.only(right: 12),
           child: isLoggedIn
               ? InkWell(
@@ -355,14 +311,28 @@ class ClinicDrawer extends StatelessWidget {
                       AppLocale.isTamil ? 'மொழி: தமிழ்' : 'Language: English',
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
-                    trailing: Text(
-                      AppLocale.isTamil ? 'Switch to EN' : 'தமிழ்',
-                      style: const TextStyle(
-                        color: ClinicColors.primary,
-                        fontWeight: FontWeight.w700,
+                    trailing: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: ClinicColors.secondaryBg,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: ClinicColors.border),
+                      ),
+                      child: Text(
+                        AppLocale.isTamil ? 'English' : 'தமிழ்',
+                        style: const TextStyle(
+                          color: ClinicColors.primary,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12.5,
+                        ),
                       ),
                     ),
-                    onTap: () => AppLocale.toggle(),
+                    onTap: () async {
+                      Navigator.pop(context);
+                      await AppLocale.toggle();
+                      onRefresh?.call();
+                    },
                   ),
                 ],
               ),
