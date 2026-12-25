@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/app_locale.dart';
 import '../../core/clinic_bottom_nav.dart';
 import '../../core/theme.dart';
 import '../../data/supabase_service.dart';
@@ -51,11 +52,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   Widget build(BuildContext context) {
     final user = SupabaseService.currentUser;
     final isLoggedIn = user != null && !user.isAnonymous;
+    final s = AppStrings.current();
 
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: ClinicTopBar(
-        title: 'Dashboard',
+        title: s.dashboard,
         onRefresh: _initSessionInBackground,
       ),
       drawer: ClinicDrawer(
@@ -105,7 +107,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                   fit: BoxFit.scaleDown,
                                   alignment: Alignment.centerLeft,
                                   child: Text(
-                                    'Ayya Nadar Janaki Ammal College',
+                                    s.collegeName,
                                     maxLines: 1,
                                     style: GoogleFonts.poppins(
                                       fontSize: 14.5,
@@ -116,7 +118,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'Dept. of Physical Education & Computer Applications (UG/PG)',
+                                  s.deptLine,
                                   style: GoogleFonts.inter(
                                     fontSize: 11.5,
                                     color: ClinicColors.textMuted,
@@ -138,15 +140,17 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: ClinicColors.accent),
                         ),
-                        child: const Row(
+                        child: Row(
                           children: [
-                            Icon(Icons.cloud_off,
+                            const Icon(Icons.cloud_off,
                                 size: 17, color: ClinicColors.accent),
-                            SizedBox(width: 8),
+                            const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'Offline mode: saves locally & syncs later.',
-                                style: TextStyle(
+                                s.ta
+                                    ? 'ஆஃப்லைன் முறை: போனில் சேமிக்கப்பட்டு பின்னர் ஒத்திசைக்கப்படும்.'
+                                    : 'Offline mode: saves locally & syncs later.',
+                                style: const TextStyle(
                                     fontSize: 13, color: ClinicColors.text),
                               ),
                             ),
@@ -184,17 +188,17 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           ),
                           const SizedBox(height: 10),
                           Text(
-                            'Check Your Abdominal Fat Risk',
+                            s.heroHeadline,
                             style: GoogleFonts.poppins(
-                              fontSize: 22,
+                              fontSize: s.ta ? 19 : 22,
                               fontWeight: FontWeight.w800,
-                              height: 1.2,
+                              height: 1.25,
                               color: ClinicColors.text,
                             ),
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'Keep your waist less than half your height. Tap the center scan button below to start.',
+                            s.heroSub,
                             style: GoogleFonts.inter(
                               fontSize: 13.5,
                               color: ClinicColors.textMuted,
@@ -211,8 +215,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         Expanded(
                           child: _FeatureTile(
                             icon: Icons.verified_user,
-                            title: '100% On-Device',
-                            subtitle: 'Photos never upload & auto-delete.',
+                            title: s.ta ? '100% போனில்' : '100% On-Device',
+                            subtitle: s.privacyBadge,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -220,7 +224,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           child: _FeatureTile(
                             icon: Icons.picture_as_pdf_outlined,
                             title: 'NICE NG246',
-                            subtitle: 'Instant colour band & PDF report.',
+                            subtitle: s.ta
+                                ? 'உடனடி வண்ணப் பட்டை & PDF அறிக்கை.'
+                                : 'Instant colour band & PDF report.',
                           ),
                         ),
                       ],
@@ -235,15 +241,15 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(color: ClinicColors.accent),
                         ),
-                        child: const Row(
+                        child: Row(
                           children: [
-                            Icon(Icons.card_giftcard_rounded,
+                            const Icon(Icons.card_giftcard_rounded,
                                 color: ClinicColors.accent, size: 22),
-                            SizedBox(width: 10),
+                            const SizedBox(width: 10),
                             Expanded(
                               child: Text(
-                                '1 Free Guest Check included. Sign in anytime to save your history.',
-                                style: TextStyle(
+                                s.freeGuestSubtitle,
+                                style: const TextStyle(
                                   fontSize: 13,
                                   color: ClinicColors.text,
                                   fontWeight: FontWeight.w500,
@@ -267,7 +273,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'How It Works',
+                            s.howItWorks,
                             style: GoogleFonts.poppins(
                               fontWeight: FontWeight.w700,
                               fontSize: 14,
@@ -276,7 +282,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            '1. Enter details  →  2. Scan waist  →  3. Get result',
+                            s.ta
+                                ? '1. விவரங்கள் → 2. இடுப்பு ஸ்கேன் → 3. முடிவு'
+                                : '1. Enter details  →  2. Scan waist  →  3. Get result',
                             style: GoogleFonts.inter(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -285,7 +293,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           ),
                           const Divider(height: 18, color: ClinicColors.border),
                           Text(
-                            'WHtR Colour Bands',
+                            s.ta ? 'WHtR வண்ணப் பட்டைகள்' : 'WHtR Colour Bands',
                             style: GoogleFonts.poppins(
                               fontWeight: FontWeight.w700,
                               fontSize: 13.5,
@@ -296,16 +304,24 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           Wrap(
                             spacing: 6,
                             runSpacing: 6,
-                            children: const [
-                              _BandChip(color: ClinicColors.belowRange, text: '<0.40 Below range'),
-                              _BandChip(color: ClinicColors.healthy, text: '0.40–0.49 Healthy'),
-                              _BandChip(color: ClinicColors.increasedRisk, text: '0.50–0.59 Increased'),
-                              _BandChip(color: ClinicColors.highRisk, text: '≥0.60 High risk'),
+                            children: [
+                              _BandChip(
+                                  color: ClinicColors.belowRange,
+                                  text: '<0.40 ${s.bandBelowRange}'),
+                              _BandChip(
+                                  color: ClinicColors.healthy,
+                                  text: '0.40–0.49 ${s.bandHealthy}'),
+                              _BandChip(
+                                  color: ClinicColors.increasedRisk,
+                                  text: '0.50–0.59 ${s.bandIncreased}'),
+                              _BandChip(
+                                  color: ClinicColors.highRisk,
+                                  text: '≥0.60 ${s.bandHigh}'),
                             ],
                           ),
                           const Divider(height: 18, color: ClinicColors.border),
                           Text(
-                            'Scan Tips: Wear fitted clothing, stand straight, and use good lighting.',
+                            s.scanTips,
                             style: GoogleFonts.inter(
                               fontSize: 12.5,
                               color: ClinicColors.textMuted,
@@ -314,7 +330,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Who It’s For: Ages 5+ (parent consent under 18). Not for use during pregnancy.',
+                            s.whoIsItFor,
                             style: GoogleFonts.inter(
                               fontSize: 12.5,
                               color: ClinicColors.textMuted,
@@ -326,7 +342,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      'This is a screening tool, not a medical diagnosis. Consult a doctor for advice.',
+                      s.disclaimer,
                       textAlign: TextAlign.center,
                       style: GoogleFonts.inter(
                         fontSize: 11.5,

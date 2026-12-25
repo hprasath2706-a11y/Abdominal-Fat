@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/app_locale.dart';
 import '../../core/clinic_bottom_nav.dart';
 import '../../core/theme.dart';
 import '../../data/local_db.dart';
@@ -115,10 +116,11 @@ class _HelpChatScreenState extends State<HelpChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.current();
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: ClinicTopBar(
-        title: 'Help Assistant',
+        title: s.helpTitle,
         extraActions: [
           IconButton(
             tooltip: 'Clear Local Chat',

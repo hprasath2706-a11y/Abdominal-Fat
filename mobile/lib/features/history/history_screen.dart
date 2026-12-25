@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../../core/app_locale.dart';
 import '../../core/clinic_bottom_nav.dart';
 import '../../core/shimmer_loader.dart';
 import '../../core/theme.dart';
@@ -61,6 +62,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.current();
     final chrono = _records.reversed.toList();
     double minY = 0.30;
     double maxY = 0.75;
@@ -81,7 +83,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         onRefresh: _load,
       ),
       appBar: ClinicTopBar(
-        title: 'My History',
+        title: s.myHistory,
         onRefresh: _load,
         extraActions: [
           IconButton(onPressed: _load, icon: const Icon(Icons.sync)),
@@ -93,10 +95,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
             : _error != null
                 ? Center(child: Text(_error!))
                 : _records.isEmpty
-                    ? const Center(
+                    ? Center(
                         child: Padding(
-                          padding: EdgeInsets.all(24),
-                          child: Text('No screenings recorded yet.'),
+                          padding: const EdgeInsets.all(24),
+                          child: Text(s.noScreeningsYet),
                         ),
                       )
                     : Padding(
@@ -178,25 +180,31 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                       mainAxisAlignment:
                                           MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              '${r.whtr.toStringAsFixed(2)} · ${r.band.label}',
-                                              style: const TextStyle(
-                                                  fontWeight: FontWeight.w700),
-                                            ),
-                                            Text(
-                                              DateFormat('dd MMM yyyy, hh:mm a')
-                                                  .format(
-                                                      r.createdAt.toLocal()),
-                                              style:
-                                                  const TextStyle(fontSize: 13),
-                                            ),
-                                          ],
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                '${r.whtr.toStringAsFixed(2)} · ${_localizedBand(r.band, s)}',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                    fontWeight: FontWeight.w700),
+                                              ),
+                                              Text(
+                                                DateFormat('dd MMM yyyy, hh:mm a')
+                                                    .format(
+                                                        r.createdAt.toLocal()),
+                                                style: const TextStyle(
+                                                    fontSize: 13),
+                                              ),
+                                            ],
+                                          ),
                                         ),
+                                        const SizedBox(width: 8),
                                         Row(
+                                          mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Icon(
                                               r.synced
@@ -229,5 +237,18 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       ),
       ),
     );
+  }
+
+  String _localizedBand(WhtrBand band, AppStrings s) {
+    switch (band) {
+      case WhtrBand.belowRange:
+        return s.bandBelowRange;
+      case WhtrBand.healthy:
+        return s.bandHealthy;
+      case WhtrBand.increasedRisk:
+        return s.bandIncreased;
+      case WhtrBand.highRisk:
+        return s.bandHigh;
+    }
   }
 }

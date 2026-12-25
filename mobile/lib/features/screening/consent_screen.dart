@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/app_locale.dart';
 import '../../core/theme.dart';
 import '../../data/screening_model.dart';
 import 'details_screen.dart';
@@ -27,16 +28,17 @@ class _ConsentScreenState extends State<ConsentScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.current();
     return Scaffold(
-      appBar: AppBar(title: const Text('Consent & Privacy')),
+      appBar: AppBar(title: Text(s.consentTitle)),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('STEP 1 OF 5',
-                  style: TextStyle(
+              Text(s.step1Of5,
+                  style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       color: ClinicColors.primary)),
               const SizedBox(height: 6),
@@ -52,13 +54,11 @@ class _ConsentScreenState extends State<ConsentScreen> {
                 child: ListView(
                   children: [
                     Text(
-                      'Before We Begin',
+                      s.beforeWeBegin,
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      'This is a screening estimate, not a medical diagnosis. Photos are processed on-device only and deleted after your session.',
-                    ),
+                    Text(s.consentNotice),
                     const SizedBox(height: 16),
                     CheckboxListTile(
                       value: _screeningConsent,
@@ -68,8 +68,7 @@ class _ConsentScreenState extends State<ConsentScreen> {
                       tileColor: ClinicColors.card,
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12)),
-                      title: const Text(
-                          'I consent to participate in this WHtR screening.'),
+                      title: Text(s.iConsent),
                     ),
                     const SizedBox(height: 10),
                     SwitchListTile(
@@ -82,7 +81,7 @@ class _ConsentScreenState extends State<ConsentScreen> {
                       tileColor: ClinicColors.card,
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12)),
-                      title: const Text('Participant is under 18 years old'),
+                      title: Text(s.under18Label),
                     ),
                     if (_isUnder18) ...[
                       const SizedBox(height: 10),
@@ -94,9 +93,7 @@ class _ConsentScreenState extends State<ConsentScreen> {
                         tileColor: ClinicColors.card,
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12)),
-                        title: const Text(
-                          'Parent or guardian consent is confirmed for this minor (age 5–17).',
-                        ),
+                        title: Text(s.parentConsentLabel),
                       ),
                     ],
                     const SizedBox(height: 10),
@@ -108,10 +105,7 @@ class _ConsentScreenState extends State<ConsentScreen> {
                       tileColor: ClinicColors.card,
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12)),
-                      title: const Text(
-                          'Include live front photo in my local PDF report'),
-                      subtitle:
-                          const Text('Photo is never uploaded to the cloud.'),
+                      title: Text(s.includePhotoPdf),
                     ),
                   ],
                 ),
@@ -122,8 +116,12 @@ class _ConsentScreenState extends State<ConsentScreen> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(_isUnder18 && !_parentConsent
-                            ? 'Please confirm both screening and parent/guardian consent.'
-                            : 'Please tick the screening consent box to continue.'),
+                            ? (s.ta
+                                ? 'பரிசோதனை மற்றும் பெற்றோர் சம்மதத்தை உறுதிப்படுத்தவும்.'
+                                : 'Please confirm both screening and parent/guardian consent.')
+                            : (s.ta
+                                ? 'தொடர பரிசோதனை சம்மதப் பெட்டியைத் தேர்ந்தெடுக்கவும்.'
+                                : 'Please tick the screening consent box to continue.')),
                       ),
                     );
                     return;
@@ -143,7 +141,7 @@ class _ConsentScreenState extends State<ConsentScreen> {
                     ),
                   );
                 },
-                child: const Text('I Agree & Continue'),
+                child: Text(s.agreeAndContinue),
               ),
             ],
           ),

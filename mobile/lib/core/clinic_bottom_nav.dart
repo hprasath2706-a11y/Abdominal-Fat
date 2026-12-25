@@ -10,6 +10,7 @@ import '../features/feedback/feedback_screen.dart';
 import '../features/feedback/help_chat_screen.dart';
 import '../features/history/history_screen.dart';
 import '../features/screening/consent_screen.dart';
+import 'app_locale.dart';
 import 'theme.dart';
 
 enum ClinicTab { home, history, chat, about }
@@ -96,12 +97,61 @@ class ClinicTopBar extends StatelessWidget implements PreferredSizeWidget {
     final firstLetter = firstName.isNotEmpty
         ? firstName[0].toUpperCase()
         : (emailStr.isNotEmpty ? emailStr[0].toUpperCase() : 'U');
+    final s = AppStrings.current();
 
     return AppBar(
       centerTitle: false,
-      title: Text(title),
+      title: Text(
+        title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
       actions: [
         if (extraActions != null) ...extraActions!,
+        Padding(
+          padding: const EdgeInsets.only(right: 6),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: () => AppLocale.toggle(),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+              decoration: BoxDecoration(
+                color: ClinicColors.secondaryBg,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: ClinicColors.border),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'EN',
+                    style: GoogleFonts.inter(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: !AppLocale.isTamil
+                          ? ClinicColors.primary
+                          : ClinicColors.textMuted,
+                    ),
+                  ),
+                  const Text(
+                    ' | ',
+                    style: TextStyle(fontSize: 11, color: ClinicColors.textMuted),
+                  ),
+                  Text(
+                    'தமிழ்',
+                    style: GoogleFonts.inter(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppLocale.isTamil
+                          ? ClinicColors.primary
+                          : ClinicColors.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
         Padding(
           padding: const EdgeInsets.only(right: 12),
           child: isLoggedIn
@@ -135,14 +185,14 @@ class ClinicTopBar extends StatelessWidget implements PreferredSizeWidget {
                     );
                     onRefresh?.call();
                   },
-                  icon: const Icon(Icons.login, size: 18),
-                  label: const Text('Sign In'),
+                  icon: const Icon(Icons.login, size: 17),
+                  label: Text(s.signIn),
                   style: TextButton.styleFrom(
                     backgroundColor: ClinicColors.secondaryBg,
                     foregroundColor: ClinicColors.primary,
                     shape: const StadiumBorder(),
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   ),
                 ),
         ),
@@ -218,7 +268,7 @@ class ClinicDrawer extends StatelessWidget {
                 children: [
                   ListTile(
                     leading: const Icon(Icons.home_rounded),
-                    title: const Text('Home'),
+                    title: Text(AppStrings.current().navHome),
                     selected: activeTab == ClinicTab.home,
                     selectedColor: ClinicColors.primary,
                     onTap: () {
@@ -230,7 +280,7 @@ class ClinicDrawer extends StatelessWidget {
                   ),
                   ListTile(
                     leading: const Icon(Icons.center_focus_strong),
-                    title: const Text('Start Screening'),
+                    title: Text(AppStrings.current().startScreening),
                     onTap: () {
                       Navigator.pop(context);
                       launchScreeningFlow(context, onRefresh: onRefresh);
@@ -238,7 +288,7 @@ class ClinicDrawer extends StatelessWidget {
                   ),
                   ListTile(
                     leading: const Icon(Icons.history_rounded),
-                    title: const Text('History'),
+                    title: Text(AppStrings.current().navHistory),
                     selected: activeTab == ClinicTab.history,
                     selectedColor: ClinicColors.primary,
                     onTap: () {
@@ -250,7 +300,7 @@ class ClinicDrawer extends StatelessWidget {
                   ),
                   ListTile(
                     leading: const Icon(Icons.smart_toy_outlined),
-                    title: const Text('Help Assistant'),
+                    title: Text(AppStrings.current().helpTitle),
                     selected: activeTab == ClinicTab.chat,
                     selectedColor: ClinicColors.primary,
                     onTap: () {
@@ -262,7 +312,7 @@ class ClinicDrawer extends StatelessWidget {
                   ),
                   ListTile(
                     leading: const Icon(Icons.feedback_outlined),
-                    title: const Text('Feedback'),
+                    title: Text(AppStrings.current().sendFeedback),
                     onTap: () {
                       Navigator.pop(context);
                       Navigator.push(
@@ -273,7 +323,7 @@ class ClinicDrawer extends StatelessWidget {
                   ),
                   ListTile(
                     leading: const Icon(Icons.info_outline_rounded),
-                    title: const Text('About & Calculation'),
+                    title: Text(AppStrings.current().aboutTitle),
                     selected: activeTab == ClinicTab.about,
                     selectedColor: ClinicColors.primary,
                     onTap: () {
@@ -285,7 +335,9 @@ class ClinicDrawer extends StatelessWidget {
                   ),
                   ListTile(
                     leading: const Icon(Icons.person_outline),
-                    title: Text(isLoggedIn ? 'Account' : 'Sign In / Register'),
+                    title: Text(isLoggedIn
+                        ? AppStrings.current().profileAccount
+                        : AppStrings.current().signIn),
                     onTap: () async {
                       Navigator.pop(context);
                       await Navigator.push(
@@ -294,6 +346,23 @@ class ClinicDrawer extends StatelessWidget {
                       );
                       onRefresh?.call();
                     },
+                  ),
+                  const Divider(height: 16),
+                  ListTile(
+                    leading: const Icon(Icons.translate_rounded,
+                        color: ClinicColors.primary),
+                    title: Text(
+                      AppLocale.isTamil ? 'மொழி: தமிழ்' : 'Language: English',
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    trailing: Text(
+                      AppLocale.isTamil ? 'Switch to EN' : 'தமிழ்',
+                      style: const TextStyle(
+                        color: ClinicColors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    onTap: () => AppLocale.toggle(),
                   ),
                 ],
               ),
@@ -305,9 +374,9 @@ class ClinicDrawer extends StatelessWidget {
                 ),
                 child: ListTile(
                   leading: const Icon(Icons.logout, color: ClinicColors.highRisk),
-                  title: const Text(
-                    'Sign Out',
-                    style: TextStyle(
+                  title: Text(
+                    AppStrings.current().signOut,
+                    style: const TextStyle(
                       color: ClinicColors.highRisk,
                       fontWeight: FontWeight.w700,
                     ),
@@ -338,36 +407,41 @@ class ClinicBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.current();
     return Container(
       decoration: const BoxDecoration(
         color: ClinicColors.card,
         border: Border(top: BorderSide(color: ClinicColors.border)),
       ),
-      padding: const EdgeInsets.fromLTRB(8, 6, 8, 10),
+      padding: const EdgeInsets.fromLTRB(4, 6, 4, 10),
       child: SafeArea(
         top: false,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            _NavItem(
-              icon: Icons.home_rounded,
-              label: 'Home',
-              active: activeTab == ClinicTab.home,
-              onTap: () {
-                if (activeTab != ClinicTab.home) {
-                  navigateClinicTab(context, ClinicTab.home);
-                }
-              },
+            Expanded(
+              child: _NavItem(
+                icon: Icons.home_rounded,
+                label: s.navHome,
+                active: activeTab == ClinicTab.home,
+                onTap: () {
+                  if (activeTab != ClinicTab.home) {
+                    navigateClinicTab(context, ClinicTab.home);
+                  }
+                },
+              ),
             ),
-            _NavItem(
-              icon: Icons.history_rounded,
-              label: 'History',
-              active: activeTab == ClinicTab.history,
-              onTap: () {
-                if (activeTab != ClinicTab.history) {
-                  navigateClinicTab(context, ClinicTab.history);
-                }
-              },
+            Expanded(
+              child: _NavItem(
+                icon: Icons.history_rounded,
+                label: s.navHistory,
+                active: activeTab == ClinicTab.history,
+                onTap: () {
+                  if (activeTab != ClinicTab.history) {
+                    navigateClinicTab(context, ClinicTab.history);
+                  }
+                },
+              ),
             ),
             GestureDetector(
               onTap: () => launchScreeningFlow(context, onRefresh: onRefresh),
@@ -393,25 +467,29 @@ class ClinicBottomNav extends StatelessWidget {
                 ),
               ),
             ),
-            _NavItem(
-              icon: Icons.smart_toy_outlined,
-              label: 'Help',
-              active: activeTab == ClinicTab.chat,
-              onTap: () {
-                if (activeTab != ClinicTab.chat) {
-                  navigateClinicTab(context, ClinicTab.chat);
-                }
-              },
+            Expanded(
+              child: _NavItem(
+                icon: Icons.smart_toy_outlined,
+                label: s.navHelp,
+                active: activeTab == ClinicTab.chat,
+                onTap: () {
+                  if (activeTab != ClinicTab.chat) {
+                    navigateClinicTab(context, ClinicTab.chat);
+                  }
+                },
+              ),
             ),
-            _NavItem(
-              icon: Icons.info_outline_rounded,
-              label: 'About',
-              active: activeTab == ClinicTab.about,
-              onTap: () {
-                if (activeTab != ClinicTab.about) {
-                  navigateClinicTab(context, ClinicTab.about);
-                }
-              },
+            Expanded(
+              child: _NavItem(
+                icon: Icons.info_outline_rounded,
+                label: s.navAbout,
+                active: activeTab == ClinicTab.about,
+                onTap: () {
+                  if (activeTab != ClinicTab.about) {
+                    navigateClinicTab(context, ClinicTab.about);
+                  }
+                },
+              ),
             ),
           ],
         ),
@@ -448,8 +526,11 @@ class _NavItem extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
               style: GoogleFonts.inter(
-                fontSize: 11.5,
+                fontSize: 11,
                 fontWeight: active ? FontWeight.w700 : FontWeight.w600,
                 color: color,
               ),

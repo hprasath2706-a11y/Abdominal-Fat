@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../core/app_locale.dart';
 import '../../core/clinic_bottom_nav.dart';
 import '../../core/theme.dart';
 
@@ -8,9 +9,10 @@ class AboutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.current();
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: const ClinicTopBar(title: 'About & Calculation'),
+      appBar: ClinicTopBar(title: s.aboutTitle),
       drawer: const ClinicDrawer(activeTab: ClinicTab.about),
       bottomNavigationBar: const ClinicBottomNav(activeTab: ClinicTab.about),
       body: SafeArea(
@@ -38,7 +40,7 @@ class AboutScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Identify the Abdominal Fat',
+                    s.ta ? 'வயிற்றுக் கொழுப்புப் பரிசோதனை' : 'Identify the Abdominal Fat',
                     textAlign: TextAlign.center,
                     style: GoogleFonts.poppins(
                       fontSize: 19,
@@ -47,12 +49,10 @@ class AboutScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    'Ayya Nadar Janaki Ammal College\n'
-                    'Department of Physical Education &\n'
-                    'Department of Computer Applications (UG and PG)',
+                  Text(
+                    '${s.collegeName}\n${s.deptLine}',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 13.5,
                       color: ClinicColors.textMuted,
                       height: 1.4,
@@ -66,9 +66,9 @@ class AboutScreen extends StatelessWidget {
                       color: ClinicColors.secondaryBg,
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: const Text(
-                      'Powered by Try-It-Studio',
-                      style: TextStyle(
+                    child: Text(
+                      s.poweredBy,
+                      style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
                         color: ClinicColors.primary,

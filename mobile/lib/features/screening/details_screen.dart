@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../core/app_locale.dart';
 import '../../core/theme.dart';
 import '../../data/screening_model.dart';
 import '../../data/supabase_service.dart';
@@ -94,8 +95,9 @@ class _DetailsScreenState extends State<DetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.current();
     return Scaffold(
-      appBar: AppBar(title: const Text('Participant Details')),
+      appBar: AppBar(title: Text(s.detailsTitle)),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(20),
@@ -105,8 +107,8 @@ class _DetailsScreenState extends State<DetailsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('STEP 2 OF 5',
-                    style: TextStyle(
+                Text(s.step2Of5,
+                    style: const TextStyle(
                         fontWeight: FontWeight.w700,
                         color: ClinicColors.primary)),
                 const SizedBox(height: 6),
@@ -125,12 +127,12 @@ class _DetailsScreenState extends State<DetailsScreen> {
                         controller: _nameCtrl,
                         textCapitalization: TextCapitalization.words,
                         textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(
-                          labelText: 'Full Name',
-                          prefixIcon: Icon(Icons.person_outline),
+                        decoration: InputDecoration(
+                          labelText: s.fullName,
+                          prefixIcon: const Icon(Icons.person_outline),
                         ),
                         validator: (v) => (v == null || v.trim().length < 2)
-                            ? 'Enter full name'
+                            ? (s.ta ? 'முழுப் பெயரை உள்ளிடவும்' : 'Enter full name')
                             : null,
                       ),
                       const SizedBox(height: 12),
@@ -147,14 +149,14 @@ class _DetailsScreenState extends State<DetailsScreen> {
                                 FilteringTextInputFormatter.digitsOnly,
                                 LengthLimitingTextInputFormatter(3),
                               ],
-                              decoration: const InputDecoration(
-                                labelText: 'Age (5+)',
-                                suffixText: 'yrs',
+                              decoration: InputDecoration(
+                                labelText: s.ageLabel,
+                                suffixText: s.ta ? 'வயது' : 'yrs',
                               ),
                               validator: (v) {
                                 final n = int.tryParse(v ?? '');
                                 if (n == null || n < 5 || n > 120) {
-                                  return 'Age 5–120';
+                                  return '5–120';
                                 }
                                 return null;
                               },
@@ -167,17 +169,20 @@ class _DetailsScreenState extends State<DetailsScreen> {
                               value: _gender,
                               isExpanded: true,
                               decoration:
-                                  const InputDecoration(labelText: 'Gender'),
-                              items: const [
+                                  InputDecoration(labelText: s.genderLabel),
+                              items: [
                                 DropdownMenuItem(
-                                    value: 'male', child: Text('Male')),
+                                    value: 'male', child: Text(s.male)),
                                 DropdownMenuItem(
-                                    value: 'female', child: Text('Female')),
+                                    value: 'female', child: Text(s.female)),
                                 DropdownMenuItem(
-                                    value: 'other', child: Text('Other')),
+                                    value: 'other', child: Text(s.other)),
                                 DropdownMenuItem(
                                     value: 'prefer_not_to_say',
-                                    child: Text('Prefer not to say',
+                                    child: Text(
+                                        s.ta
+                                            ? 'சொல்ல விரும்பவில்லை'
+                                            : 'Prefer not to say',
                                         overflow: TextOverflow.ellipsis)),
                               ],
                               onChanged: (v) =>
@@ -187,15 +192,15 @@ class _DetailsScreenState extends State<DetailsScreen> {
                         ],
                       ),
                       const SizedBox(height: 14),
-                      const Text('Category',
-                          style: TextStyle(fontWeight: FontWeight.w600)),
+                      Text(s.categoryLabel,
+                          style: const TextStyle(fontWeight: FontWeight.w600)),
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          for (final item in const [
-                            ('student', 'Student'),
-                            ('staff', 'Staff'),
-                            ('visitor', 'Visitor'),
+                          for (final item in [
+                            ('student', s.student),
+                            ('staff', s.staff),
+                            ('visitor', s.visitor),
                           ])
                             Expanded(
                               child: Padding(
@@ -204,14 +209,18 @@ class _DetailsScreenState extends State<DetailsScreen> {
                                 child: ChoiceChip(
                                   label: SizedBox(
                                     width: double.infinity,
-                                    child: Text(
-                                      item.$2,
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                        color: _category == item.$1
-                                            ? Colors.white
-                                            : ClinicColors.text,
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        item.$2,
+                                        maxLines: 1,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          color: _category == item.$1
+                                              ? Colors.white
+                                              : ClinicColors.text,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -240,11 +249,11 @@ class _DetailsScreenState extends State<DetailsScreen> {
                                 FilteringTextInputFormatter.allow(
                                     RegExp(r'^\d{0,3}(\.\d{0,1})?')),
                               ],
-                              decoration: const InputDecoration(
-                                labelText: 'Height',
-                                hintText: 'Optional',
+                              decoration: InputDecoration(
+                                labelText: s.heightCm,
+                                hintText: s.ta ? 'விருப்பம்' : 'Optional',
                                 suffixText: 'cm',
-                                prefixIcon: Icon(Icons.height),
+                                prefixIcon: const Icon(Icons.height),
                               ),
                               validator: (v) {
                                 if (v == null || v.trim().isEmpty) return null;
@@ -268,11 +277,12 @@ class _DetailsScreenState extends State<DetailsScreen> {
                                 FilteringTextInputFormatter.allow(
                                     RegExp(r'^\d{0,3}(\.\d{0,1})?')),
                               ],
-                              decoration: const InputDecoration(
-                                labelText: 'Weight',
-                                hintText: 'Optional',
+                              decoration: InputDecoration(
+                                labelText: s.weightKg,
+                                hintText: s.ta ? 'விருப்பம்' : 'Optional',
                                 suffixText: 'kg',
-                                prefixIcon: Icon(Icons.monitor_weight_outlined),
+                                prefixIcon:
+                                    const Icon(Icons.monitor_weight_outlined),
                               ),
                               validator: (v) {
                                 if (v == null || v.trim().isEmpty) return null;
@@ -306,7 +316,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
                       ),
                     );
                   },
-                  child: const Text('Continue to Pose Guide'),
+                  child: Text(s.continuePoseGuide),
                 ),
                 TextButton(
                   onPressed: () {
@@ -319,7 +329,7 @@ class _DetailsScreenState extends State<DetailsScreen> {
                       ),
                     );
                   },
-                  child: const Text('Use Manual Tape Mode Instead'),
+                  child: Text(s.useTapeInstead),
                 ),
               ],
             ),
