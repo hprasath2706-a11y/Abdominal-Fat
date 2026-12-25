@@ -1,0 +1,37 @@
+name: whtr_screening
+description: Identify the Abdominal Fat - WHtR Screening App (MCA & PHS Departments)
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  supabase_flutter: ^2.6.0
+  camera: ^0.11.0+2
+  sqflite: ^2.3.3+1
+  path_provider: ^2.1.4
+  path: ^1.9.0
+  google_fonts: ^6.2.1
+  connectivity_plus: ^6.0.5
+  uuid: ^4.4.2
+  intl: ^0.19.0
+  fl_chart: ^0.69.0
+  pdf: ^3.11.1
+  share_plus: ^10.1.2
+  google_mlkit_pose_detection: ^0.13.0
+  google_mlkit_selfie_segmentation: ^0.9.0
+
+  material_ui: any
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/app_logo.png
+    - assets/bg_clinic.png

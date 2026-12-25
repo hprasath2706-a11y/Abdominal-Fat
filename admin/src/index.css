@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #F1F7F5;
+    background-image: url('/bg_clinic.png');
+    background-size: cover;
+    background-attachment: fixed;
+    color: #183C38;
+    font-size: 16px;
+    min-height: 100vh;
+  }
+  h1, h2, h3, h4 {
+    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    color: #183C38;
+  }
+}
+
+.glass-card {
+  background: #FFFFFF;
+  border: 1px solid #D5E4DF;
+}
